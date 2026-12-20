@@ -388,6 +388,54 @@ button { cursor: pointer; }
   text-align: center; font-size: 12px; color: var(--muted);
 }
 
+/* Built-in 1-Minute Interactive Guided Tour */
+.btn-tour {
+  background: linear-gradient(135deg, #F59E0B, #D97706); color: #FFFFFF;
+  border: 1px solid #FCD34D; font-weight: 800;
+}
+.btn-tour:hover { background: linear-gradient(135deg, #D97706, #B45309); }
+.tour-banner {
+  margin: 12px 0 0; padding: 11px 16px; border-radius: 13px;
+  background: linear-gradient(135deg, #EFF6FF 0%, #ECFDF5 100%);
+  border: 1.5px solid #93C5FD;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+}
+.tour-banner.hidden { display: none; }
+.tour-banner-text { font-size: 13.2px; color: var(--ink); }
+.tour-banner-text strong { color: #1E3A8A; }
+.tour-backdrop {
+  position: fixed; inset: 0; z-index: 900; display: none;
+  background: transparent;
+}
+.tour-backdrop.active { display: block; }
+.tour-spotlight {
+  position: fixed; z-index: 905; pointer-events: none; display: none;
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.58), 0 0 0 4px #3B82F6, 0 0 28px rgba(59, 130, 246, 0.55);
+  transition: top .26s cubic-bezier(.22,1,.36,1), left .26s cubic-bezier(.22,1,.36,1), width .26s cubic-bezier(.22,1,.36,1), height .26s cubic-bezier(.22,1,.36,1);
+}
+.tour-spotlight.active { display: block; }
+.tour-card {
+  position: fixed; z-index: 920; display: none;
+  width: min(410px, calc(100vw - 24px));
+  background: #FFFFFF; border-radius: 16px; border: 2px solid #1D4ED8;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.34);
+  padding: 16px 18px; color: var(--ink);
+  transition: top .22s ease, left .22s ease;
+}
+.tour-card.active { display: block; }
+.tour-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.tour-step-pill {
+  font-size: 11.5px; font-weight: 800; color: #1D4ED8; background: #DBEAFE;
+  padding: 3px 10px; border-radius: 999px;
+}
+.tour-prog-track { height: 5px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+.tour-prog-fill { height: 100%; background: linear-gradient(90deg, #1D4ED8, #0F766E); transition: width .25s ease; }
+.tour-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 800; color: #0F172A; }
+.tour-card p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: #334155; }
+.tour-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.tour-nav-btns { display: flex; gap: 8px; }
+
 /* Native Dialog: Key Terms Decoder */
 dialog.decoder-modal {
   width: min(780px, 95vw); max-height: 88dvh; margin: auto; padding: 0; border: 1px solid var(--border);
@@ -427,6 +475,11 @@ dialog.decoder-modal::backdrop { background: rgba(15,23,42,0.52); backdrop-filte
   .atlas-head { flex-direction: column; align-items: flex-start; }
   .quiz-shell { padding: 13px 12px; }
   .quiz-stem { font-size: 14.5px; }
+  .tour-banner { padding: 10px 12px; }
+  .tour-card {
+    left: 10px !important; right: 10px !important; bottom: 12px !important; top: auto !important;
+    width: auto !important; padding: 14px 15px;
+  }
 }
 
 /* Print 4-Page Visual Summary Sheet */
@@ -434,7 +487,7 @@ dialog.decoder-modal::backdrop { background: rgba(15,23,42,0.52); backdrop-filte
 @media print {
   @page { size: A4 portrait; margin: 0.34in 0.36in; }
   body { background: #fff !important; color: #000 !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  .topbar, .wrap, dialog { display: none !important; }
+  .topbar, .wrap, dialog, .tour-banner, .tour-backdrop, .tour-spotlight, .tour-card { display: none !important; }
   .print-sheet { display: block !important; font-family: Arial, sans-serif; font-size: 9pt; line-height: 1.32; }
   .print-page { page-break-after: always; padding: 0; }
   .print-page:last-child { page-break-after: auto; }
@@ -473,6 +526,10 @@ dialog.decoder-modal::backdrop { background: rgba(15,23,42,0.52); backdrop-filte
       </div>
     </div>
     <div class="top-actions">
+      <button type="button" class="btn btn-tour" id="startTourBtn">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+        1-Min Tour
+      </button>
       <button type="button" class="btn btn-hero-solid" id="openDecoderBtn">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         Key Terms Decoder (46)
@@ -487,6 +544,15 @@ dialog.decoder-modal::backdrop { background: rgba(15,23,42,0.52); backdrop-filte
 </header>
 
 <main class="wrap">
+  <!-- First-Visit Interactive Tour Welcome Strip -->
+  <div class="tour-banner" id="tourBanner" role="region" aria-label="Interactive Guided Tour">
+    <div class="tour-banner-text"><strong>First time here?</strong> Take a quick <strong>1-Minute Interactive Guided Tour</strong> to see how every tool helps you prepare for the 24/12/2026 Final Exam.</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <button type="button" class="btn btn-primary btn-sm" id="bannerStartTourBtn">Start Guided Tour &rarr;</button>
+      <button type="button" class="btn btn-sm" id="dismissTourBannerBtn">Dismiss</button>
+    </div>
+  </div>
+
   <!-- Live Overall Readiness Meter + Collapsible 4-Day Checklist -->
   <section class="glass-card readiness-bar" aria-label="Exam Readiness and 4-Day Plan">
     <div class="readiness-left">
@@ -1206,6 +1272,25 @@ dialog.decoder-modal::backdrop { background: rgba(15,23,42,0.52); backdrop-filte
   </div>
 </dialog>
 
+<!-- Interactive Guided Tour Overlay -->
+<div class="tour-backdrop" id="tourBackdrop" aria-hidden="true"></div>
+<div class="tour-spotlight" id="tourSpotlight" aria-hidden="true"></div>
+<div class="tour-card" id="tourCard" role="dialog" aria-modal="true" aria-labelledby="tourTitle">
+  <div class="tour-head">
+    <span class="tour-step-pill" id="tourStepPill">Step 1 of 9</span>
+    <button type="button" class="btn btn-sm" id="tourSkipBtn" style="min-height:28px;padding:2px 9px;">Skip Tour</button>
+  </div>
+  <div class="tour-prog-track"><div class="tour-prog-fill" id="tourProgFill" style="width:11%;"></div></div>
+  <h3 id="tourTitle">Welcome!</h3>
+  <p id="tourBody"></p>
+  <div class="tour-actions">
+    <button type="button" class="btn btn-sm" id="tourPrevBtn">&larr; Back</button>
+    <div class="tour-nav-btns">
+      <button type="button" class="btn btn-primary btn-sm" id="tourNextBtn">Next &rarr;</button>
+    </div>
+  </div>
+</div>
+
 <!-- Publication-Grade @media print 4-Page Visual Summary Sheet (1 Full Page per Lecture L9-L12) -->
 <section class="print-sheet" aria-hidden="true">
   <!-- PRINT PAGE 1: LECTURE 9 BACTERIAL SEROLOGY -->
@@ -1593,7 +1678,7 @@ dialog.decoder-modal::backdrop { background: rgba(15,23,42,0.52); backdrop-filte
     clearAll() {
       Object.keys(memStore).forEach(k => delete memStore[k]);
       try {
-        ["mdlb422_days","mdlb422_flips","mdlb422_tf","mdlb422_decode","mdlb422_quiz"].forEach(k => window.localStorage.removeItem(k));
+        ["mdlb422_days","mdlb422_flips","mdlb422_tf","mdlb422_decode","mdlb422_quiz","mdlb422_tour_seen"].forEach(k => window.localStorage.removeItem(k));
       } catch (_) {}
     }
   };
@@ -2527,7 +2612,201 @@ dialog.decoder-modal::backdrop { background: rgba(15,23,42,0.52); backdrop-filte
   renderRoadmap();
   updateOverallReadiness();
 
-  // Apply URL ?tab= / ?lec= deep-link after all renderers are initialized
+  // ---- Built-In 9-Step Interactive Spotlight Guided Tour ----
+  const tourBanner = document.getElementById("tourBanner");
+  const tourBackdrop = document.getElementById("tourBackdrop");
+  const tourSpotlight = document.getElementById("tourSpotlight");
+  const tourCard = document.getElementById("tourCard");
+  const tourStepPill = document.getElementById("tourStepPill");
+  const tourProgFill = document.getElementById("tourProgFill");
+  const tourTitle = document.getElementById("tourTitle");
+  const tourBody = document.getElementById("tourBody");
+  const tourPrevBtn = document.getElementById("tourPrevBtn");
+  const tourNextBtn = document.getElementById("tourNextBtn");
+  const tourSkipBtn = document.getElementById("tourSkipBtn");
+
+  if (store.get("mdlb422_tour_seen", false) && tourBanner) tourBanner.classList.add("hidden");
+
+  const TOUR_STEPS = [
+    {
+      title: "Track Your Exam Readiness Live",
+      body: "This bar automatically tracks your mastery across all 73 practice items (flip-cards, trap checks, case clues, and quiz questions). Watch it climb toward 100% as you study.",
+      selector: ".readiness-bar",
+      prepare: () => {
+        activateTab("home", false);
+        planGrid.style.display = "none";
+        togglePlanBtn.textContent = "Show 4-Day Plan";
+        togglePlanBtn.setAttribute("aria-expanded", "false");
+      }
+    },
+    {
+      title: "Follow Your 4-Day Study Plan",
+      body: "Check off one short daily target from Dec 20 through Dec 23 before your Final Exam on 24/12/2026. Studying 30 to 45 minutes a day beats last-night cramming.",
+      selector: "#planGrid",
+      prepare: () => {
+        activateTab("home", false);
+        planGrid.style.display = "grid";
+        togglePlanBtn.textContent = "Hide 4-Day Plan";
+        togglePlanBtn.setAttribute("aria-expanded", "true");
+      }
+    },
+    {
+      title: "Study One Lecture at a Time",
+      body: "Each color-coded Roadmap Card covers one lecture (L9, L10, L11, or L12) with 1-click jumps to Concepts, Visuals, Drills, and a short Lecture Mini-Quiz. Scroll right below these cards for 6 Commonly Confused Pairs.",
+      selector: "#roadmapGrid",
+      prepare: () => {
+        activateTab("home", false);
+        planGrid.style.display = "none";
+        togglePlanBtn.textContent = "Show 4-Day Plan";
+        togglePlanBtn.setAttribute("aria-expanded", "false");
+      }
+    },
+    {
+      title: "Tab 1: Core Concepts & Exam Traps",
+      body: "Filter cards by lecture or tap 'Show Exam Traps Only'. Every card gives you the Core Clinical Rule in blue and the Common Trap in red so you master every possible outcome.",
+      selector: "#panel-matrix .filter-bar",
+      prepare: () => { activateTab("matrix", false); }
+    },
+    {
+      title: "Tab 2: Interactive Simulators & Visuals",
+      body: "Toggle markers in the HBV, RPR, and CDC HIV simulators — then tap 'Challenge Me!' for random patient drills. Scroll down to tap 'Spot the Difference' on look-alike diagrams.",
+      selector: "#panel-atlas .sandbox-grid",
+      prepare: () => { activateTab("atlas", false); }
+    },
+    {
+      title: "Tab 3: Quick Recall Drills",
+      body: "Build exam speed with 3 fast active-recall modes: Sibling Flip-Cards (mark mastered), Tap-to-Pair matching rounds, and True/False Trap Checks with instant explanations.",
+      selector: "#panel-drills .subtabs",
+      prepare: () => { activateTab("drills", false); }
+    },
+    {
+      title: "Tab 4: Decode the Stem",
+      body: "Tap any blue highlighted clue phrase inside a clinical vignette to translate it into the exact serology rule in plain English before selecting your answer.",
+      selector: "#decodeGrid .decode-card",
+      prepare: () => { activateTab("decode", false); }
+    },
+    {
+      title: "Tab 5: 32-MCQ Quiz & Visual Lab Cases",
+      body: "Practice one lecture at a time, jump into the 4 Visual Lab Cases with real lab tables, or take all 32 MCQs. Tap 'Need a Hint?' if stuck, read every rationale, and use 'Retry Missed Only' until you hit 100%.",
+      selector: "#quizScopeBar",
+      prepare: () => { activateTab("quiz", false); setQuizScope("VISUAL"); }
+    },
+    {
+      title: "Key Terms Decoder & Printable 4-Page PDF",
+      body: "Stuck on a word? Open 'Key Terms Decoder (46)' anytime for plain-English definitions. Tap 'Print 4-Page Summary' for one visual cheat sheet per lecture. You are ready — good luck on 24/12/2026!",
+      selector: ".top-actions",
+      prepare: () => { setQuizScope("ALL"); activateTab("home", false); window.scrollTo({ top: 0, behavior: "instant" }); }
+    }
+  ];
+
+  let tourIdx = -1;
+  let tourActive = false;
+
+  function positionTourStep() {
+    if (!tourActive || tourIdx < 0) return;
+    const step = TOUR_STEPS[tourIdx];
+    const target = document.querySelector(step.selector);
+    if (!target) return;
+    const r = target.getBoundingClientRect();
+    const pad = 7;
+    const hdrH = step.selector === ".top-actions" ? 0 : (document.querySelector(".topbar")?.offsetHeight || 96);
+    const rawTop = Math.max(hdrH + 4, r.top - pad);
+    const rawBot = Math.min(window.innerHeight - 10, r.bottom + pad);
+    const top = rawTop;
+    const left = Math.max(6, r.left - pad);
+    const width = Math.min(window.innerWidth - 12, r.width + pad * 2);
+    const height = Math.max(44, rawBot - rawTop);
+
+    tourSpotlight.style.top = `${top}px`;
+    tourSpotlight.style.left = `${left}px`;
+    tourSpotlight.style.width = `${width}px`;
+    tourSpotlight.style.height = `${height}px`;
+
+    // On desktop/tablet (>720px), position tooltip cleanly below or above the spotlight
+    if (window.innerWidth > 720) {
+      const cardW = Math.min(410, window.innerWidth - 24);
+      const cardH = tourCard.offsetHeight || 220;
+      let cLeft = Math.max(12, Math.min(window.innerWidth - cardW - 12, left + width / 2 - cardW / 2));
+      let cTop = top + height + 14;
+      if (cTop + cardH > window.innerHeight - 12) {
+        cTop = top - cardH - 14;
+      }
+      if (cTop < 12) {
+        cTop = Math.max(12, window.innerHeight - cardH - 16);
+      }
+      tourCard.style.left = `${cLeft}px`;
+      tourCard.style.top = `${cTop}px`;
+      tourCard.style.bottom = "auto";
+      tourCard.style.right = "auto";
+    }
+  }
+
+  function showTourStep(idx) {
+    tourIdx = idx;
+    const step = TOUR_STEPS[idx];
+    step.prepare();
+    tourStepPill.textContent = `Step ${idx + 1} of ${TOUR_STEPS.length}`;
+    tourProgFill.style.width = `${Math.round(((idx + 1) / TOUR_STEPS.length) * 100)}%`;
+    tourTitle.textContent = step.title;
+    tourBody.textContent = step.body;
+    tourPrevBtn.disabled = idx === 0;
+    tourNextBtn.textContent = idx === TOUR_STEPS.length - 1 ? "Start Studying!" : "Next →";
+
+    const target = document.querySelector(step.selector);
+    if (target) {
+      if (step.selector !== ".top-actions") {
+        const rect = target.getBoundingClientRect();
+        const absTop = rect.top + window.scrollY;
+        const hdrH = document.querySelector(".topbar")?.offsetHeight || 100;
+        window.scrollTo({ top: Math.max(0, absTop - hdrH - 14), behavior: "instant" });
+      }
+      setTimeout(positionTourStep, 35);
+    }
+  }
+
+  function startTour() {
+    tourActive = true;
+    tourBackdrop.classList.add("active");
+    tourSpotlight.classList.add("active");
+    tourCard.classList.add("active");
+    showTourStep(0);
+  }
+
+  function endTour(markSeen = true) {
+    tourActive = false;
+    tourIdx = -1;
+    tourBackdrop.classList.remove("active");
+    tourSpotlight.classList.remove("active");
+    tourCard.classList.remove("active");
+    if (markSeen) {
+      store.set("mdlb422_tour_seen", true);
+      if (tourBanner) tourBanner.classList.add("hidden");
+    }
+  }
+
+  document.getElementById("startTourBtn")?.addEventListener("click", startTour);
+  document.getElementById("bannerStartTourBtn")?.addEventListener("click", startTour);
+  document.getElementById("dismissTourBannerBtn")?.addEventListener("click", () => {
+    store.set("mdlb422_tour_seen", true);
+    if (tourBanner) tourBanner.classList.add("hidden");
+  });
+  tourSkipBtn?.addEventListener("click", () => endTour(true));
+  tourBackdrop?.addEventListener("click", () => endTour(true));
+  tourPrevBtn?.addEventListener("click", () => { if (tourIdx > 0) showTourStep(tourIdx - 1); });
+  tourNextBtn?.addEventListener("click", () => {
+    if (tourIdx < TOUR_STEPS.length - 1) showTourStep(tourIdx + 1);
+    else endTour(true);
+  });
+  window.addEventListener("resize", () => { if (tourActive) positionTourStep(); });
+  window.addEventListener("scroll", () => { if (tourActive) positionTourStep(); }, { passive: true });
+  document.addEventListener("keydown", e => {
+    if (!tourActive) return;
+    if (e.key === "Escape") endTour(true);
+    else if (e.key === "ArrowRight") { if (tourIdx < TOUR_STEPS.length - 1) showTourStep(tourIdx + 1); else endTour(true); }
+    else if (e.key === "ArrowLeft") { if (tourIdx > 0) showTourStep(tourIdx - 1); }
+  });
+
+  // Apply URL ?tab= / ?lec= / ?tour= deep-link after all renderers are initialized
   try {
     const sp = new URLSearchParams(window.location.search);
     const urlLec = sp.get("lec");
@@ -2538,6 +2817,12 @@ dialog.decoder-modal::backdrop { background: rgba(15,23,42,0.52); backdrop-filte
     }
     const urlTab = sp.get("tab");
     if (urlTab && document.getElementById(`panel-${urlTab}`)) activateTab(urlTab);
+    const urlTour = sp.get("tour");
+    if (urlTour) {
+      startTour();
+      const sIdx = Math.max(0, Math.min(TOUR_STEPS.length - 1, Number(urlTour) - 1));
+      if (!Number.isNaN(sIdx) && sIdx > 0) showTourStep(sIdx);
+    }
   } catch (_) {}
 })();
 </script>
